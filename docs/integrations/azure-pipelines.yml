@@ -1,0 +1,15 @@
+# OZ-024: Azure Pipelines template.
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.12"
+  - script: pip install git+https://github.com/atg06/spectrace
+    displayName: Install spectrace
+  - script: spectrace check . --format text
+    displayName: spectrace check
+  - script: spectrace scan . --format sarif -o spectrace.sarif
+    displayName: spectrace SARIF
+    condition: always()
+  - publish: spectrace.sarif
+    artifact: spectrace-sarif
+    condition: always()

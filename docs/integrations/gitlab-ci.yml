@@ -1,0 +1,11 @@
+# OZ-024: GitLab CI template. Include it or copy the job.
+spectrace:
+  image: python:3.12-slim
+  script:
+    - pip install git+https://github.com/atg06/spectrace
+    - spectrace check . --format text
+    - spectrace scan . --format sarif -o spectrace.sarif
+  artifacts:
+    when: always
+    paths:
+      - spectrace.sarif

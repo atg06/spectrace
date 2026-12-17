@@ -1,0 +1,8 @@
+# OZ-016: pre-commit hook definition
+- id: spectrace
+  name: spectrace check
+  description: Fail when a requirement in the spec is unimplemented or untested.
+  entry: spectrace check
+  language: python
+  pass_filenames: false
+  always_run: true

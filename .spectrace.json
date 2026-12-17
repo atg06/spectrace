@@ -1,0 +1,4 @@
+{
+  "specs": ["docs/spec.md"],
+  "exclude": ["ofis/**"]
+}

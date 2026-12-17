@@ -1,0 +1,77 @@
+# OZ-016: composite GitHub Action (setup-python, install from action path, spectrace check, markdown job summary)
+name: spectrace
+description: Check that every requirement in your spec is implemented and tested, and publish a markdown report to the job summary.
+author: ATG
+branding:
+  icon: check-square
+  color: green
+
+inputs:
+  path:
+    description: Project directory to check.
+    required: false
+    default: "."
+  args:
+    description: Extra arguments for spectrace check, for example "--min-tested 80 --config spectrace.toml".
+    required: false
+    default: ""
+  python-version:
+    description: Python version used to run spectrace.
+    required: false
+    default: "3.12"
+  format:
+    description: Output format for the check step. "github" prints annotations on the spec and code lines.
+    required: false
+    default: "github"
+
+  sarif-file:
+    description: If set, also write a SARIF 2.1.0 report to this file (relative path inside the workspace) for upload to code scanning.
+    required: false
+    default: ""
+
+outputs:
+  sarif-file:
+    description: The SARIF file written, empty when sarif-file was not set.
+    value: ${{ inputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install spectrace
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install "$ACTION_PATH"
+
+    - name: Run spectrace check
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_ARGS: ${{ inputs.args }}
+        INPUT_FORMAT: ${{ inputs.format }}
+      run: |
+        spectrace check "$INPUT_PATH" --format "$INPUT_FORMAT" $INPUT_ARGS
+
+    - name: Write markdown report to job summary
+      if: always()
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+      run: |
+        spectrace scan "$INPUT_PATH" --format markdown >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Write SARIF report
+      if: always() && inputs.sarif-file != ''
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        SARIF_FILE: ${{ inputs.sarif-file }}
+      run: |
+        spectrace scan "$INPUT_PATH" --format sarif -o "$SARIF_FILE"

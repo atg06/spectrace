@@ -1,0 +1,52 @@
+# Byte-compiled and cache files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# Packaging and build output
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Secrets
+.env
+.env.*
+
+# IDE and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# spectrace generated reports
+spectrace-report.html
+ofis/ornek-rapor.html
+
+# Added by pre-publish check
+*.pyc
+*.pem
+*.key
+*.keystore
+*.jks
+*.orig
+*.rej
+ofis/
+.claude/
